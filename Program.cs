@@ -1,8 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using TripPlanner.Data;
+
 using TripPlanner.Services;
 
 var builder = WebApplication.CreateBuilder(args);
-
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 // Add services to the container.
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IMediaStorageService, LocalMediaStorageService>();
 
