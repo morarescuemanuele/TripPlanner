@@ -1,11 +1,8 @@
-<<<<<<< Updated upstream
 using TripPlanner.Services;
-=======
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
-using TripPlanner.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,11 +12,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 // Add services to the container.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
->>>>>>> Stashed changes
 
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IMediaStorageService, LocalMediaStorageService>();
 
