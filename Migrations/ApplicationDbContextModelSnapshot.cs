@@ -197,7 +197,7 @@ namespace TripPlanner.Migrations
 
                     b.HasIndex("TripId");
 
-                    b.ToTable("Activities");
+                    b.ToTable("Activities", (string)null);
                 });
 
             modelBuilder.Entity("TripPlanner.Models.ApplicationUser", b =>
@@ -310,7 +310,7 @@ namespace TripPlanner.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Trips");
+                    b.ToTable("Trips", (string)null);
                 });
 
             modelBuilder.Entity("TripPlanner.Models.TripParticipant", b =>
@@ -328,7 +328,7 @@ namespace TripPlanner.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TripParticipants");
+                    b.ToTable("TripParticipants", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
