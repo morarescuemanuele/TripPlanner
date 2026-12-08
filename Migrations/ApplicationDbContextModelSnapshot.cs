@@ -197,7 +197,55 @@ namespace TripPlanner.Migrations
 
                     b.HasIndex("TripId");
 
-                    b.ToTable("Activities", (string)null);
+                    b.ToTable("Activities");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ActivityAssignment", b =>
+                {
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ActivityId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ActivityAssignments");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ActivityMedia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmbedUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.ToTable("ActivityMedia");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.ApplicationUser", b =>
@@ -310,7 +358,7 @@ namespace TripPlanner.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Trips", (string)null);
+                    b.ToTable("Trips");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.TripParticipant", b =>
@@ -328,7 +376,7 @@ namespace TripPlanner.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TripParticipants", (string)null);
+                    b.ToTable("TripParticipants");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -393,6 +441,36 @@ namespace TripPlanner.Migrations
                     b.Navigation("Trip");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.ActivityAssignment", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activity", "Activity")
+                        .WithMany("Assignments")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ActivityMedia", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activity", "Activity")
+                        .WithMany("Media")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.HasOne("TripPlanner.Models.ApplicationUser", "Organizer")
@@ -421,6 +499,13 @@ namespace TripPlanner.Migrations
                     b.Navigation("Trip");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Activity", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Media");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
