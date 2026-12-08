@@ -1,0 +1,27 @@
+﻿<ul class="navbar-nav">
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item">
+            <span class="nav-link">Salut, @User.Identity.Name!</span>
+        </li>
+        <li class="nav-item">
+            <form method="post" action="/Identity/Account/Logout" asp-antiforgery="true">
+                <input type="hidden" name="returnUrl" value="/"/>
+                <button type="submit" class="btn btn-link nav-link">Deconectare</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" href="/Identity/Account/Login">Autentificare</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/Identity/Account/Register">Înregistrare</a>
+        </li>
+    }
+
+</ul>
+    
+    
