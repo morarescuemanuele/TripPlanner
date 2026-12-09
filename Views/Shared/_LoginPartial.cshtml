@@ -1,27 +1,49 @@
-﻿<ul class="navbar-nav">
+﻿@using Microsoft.AspNetCore.Identity
+@using TripPlanner.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
 
-    @if (User.Identity?.IsAuthenticated == true)
+<ul class="navbar-nav align-items-lg-center gap-2">
+    @if (SignInManager.IsSignedIn(User))
     {
+        var currentUser = await UserManager.GetUserAsync(User);
+        var displayName = !string.IsNullOrWhiteSpace(currentUser?.FirstName)
+            ? currentUser.FirstName
+            : User.Identity?.Name;
+
         <li class="nav-item">
-            <span class="nav-link">Salut, @User.Identity.Name!</span>
+            <a class="nav-link d-flex align-items-center rounded-pill px-3 py-1"
+               style="background-color: rgba(187, 148, 87, 0.22); border: 1px solid #BB9457; color: #FFE6A7 !important;"
+               asp-area="Identity" asp-page="/Account/Manage/Index" title="Setări cont">
+                <i class="bi bi-person-circle me-2 fs-5" style="color: #BB9457;"></i>
+                <span>Salut, <strong>@displayName</strong>!</span>
+            </a>
         </li>
         <li class="nav-item">
-            <form method="post" action="/Identity/Account/Logout" asp-antiforgery="true">
-                <input type="hidden" name="returnUrl" value="/"/>
-                <button type="submit" class="btn btn-link nav-link">Deconectare</button>
+            <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="btn btn-sm rounded-pill px-3"
+                        style="border: 1px solid #FFE6A7; color: #FFE6A7;">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </button>
             </form>
         </li>
     }
     else
     {
         <li class="nav-item">
-            <a class="nav-link" href="/Identity/Account/Login">Autentificare</a>
+            <a class="btn btn-sm rounded-pill px-3"
+               style="border: 1px solid #FFE6A7; color: #FFE6A7;"
+               asp-area="Identity" asp-page="/Account/Login">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="/Identity/Account/Register">Înregistrare</a>
+            <a class="btn fw-semibold btn-sm rounded-pill px-3 shadow-sm"
+               style="background-color: #6F1D1B; border: 1px solid #BB9457; color: #FFE6A7;"
+               asp-area="Identity" asp-page="/Account/Register">
+                <i class="bi bi-person-plus-fill me-1"></i>Register
+            </a>
         </li>
     }
-
 </ul>
-    
-    

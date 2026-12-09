@@ -1,8 +1,549 @@
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Organizează călătorii în grup";
+    bool isAuthenticated = User.Identity != null && User.Identity.IsAuthenticated;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<style>
+    :root {
+        --tp-burgundy: #6F1D1B;
+        --tp-camel: #BB9457;
+        --tp-espresso: #432818;
+        --tp-cinnamon: #99582A;
+        --tp-cream: #FFE6A7;
+        --tp-parchment: #FFF9EB;
+    }
+
+    .tp-serif {
+        font-family: 'Lora', Georgia, serif;
+    }
+
+    /* Hero cald cu fotografie de cabană/apus și overlay espresso-burgundy */
+    .tp-hero-cozy {
+        background: linear-gradient(135deg, rgba(67, 40, 24, 0.88) 0%, rgba(111, 29, 27, 0.78) 100%), url('https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        border: 1px solid rgba(187, 148, 87, 0.35);
+    }
+
+    .tp-badge-cream {
+        background-color: var(--tp-cream);
+        color: var(--tp-espresso);
+    }
+
+    .tp-btn-burgundy {
+        background-color: var(--tp-burgundy);
+        border: 1px solid var(--tp-burgundy);
+        color: var(--tp-cream);
+        transition: all 0.25s ease;
+    }
+
+        .tp-btn-burgundy:hover {
+            background-color: #581614;
+            border-color: #581614;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+    .tp-btn-cream {
+        background-color: var(--tp-cream);
+        border: 1px solid var(--tp-cream);
+        color: var(--tp-espresso);
+        transition: all 0.25s ease;
+    }
+
+        .tp-btn-cream:hover {
+            background-color: #f7d98c;
+            border-color: #f7d98c;
+            color: var(--tp-espresso);
+            transform: translateY(-2px);
+        }
+
+    .tp-btn-outline-cream {
+        border: 1px solid var(--tp-cream);
+        color: var(--tp-cream);
+        background: transparent;
+        transition: all 0.25s ease;
+    }
+
+        .tp-btn-outline-cream:hover {
+            background-color: rgba(255, 230, 167, 0.15);
+            color: #ffffff;
+        }
+
+    /* Carduri cozy cu umbre calde */
+    .tp-cozy-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(187, 148, 87, 0.32);
+        box-shadow: 0 10px 28px rgba(67, 40, 24, 0.07);
+        transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+        .tp-cozy-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 36px rgba(67, 40, 24, 0.14);
+        }
+
+    .tp-icon-cozy {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.45rem;
+        background-color: var(--tp-cream);
+        color: var(--tp-burgundy);
+        border: 1px solid rgba(153, 88, 42, 0.25);
+    }
+
+    .tp-trip-img-wrapper {
+        height: 215px;
+        overflow: hidden;
+        position: relative;
+        background-color: var(--tp-espresso);
+    }
+
+        .tp-trip-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+
+    .tp-cozy-card:hover .tp-trip-img-wrapper img {
+        transform: scale(1.06);
+    }
+
+    .tp-trip-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        background-color: var(--tp-cream);
+        color: var(--tp-espresso);
+        border: 1px solid var(--tp-camel);
+    }
+
+    .tp-trip-overlay-title {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 32px 20px 14px;
+        background: linear-gradient(to top, rgba(67, 40, 24, 0.92), transparent);
+        color: #fff;
+    }
+
+    .tp-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--tp-cream);
+        margin-left: -8px;
+    }
+
+        .tp-avatar:first-child {
+            margin-left: 0;
+        }
+
+    .tp-testimonial-section {
+        background-color: var(--tp-cream);
+        border: 1px solid rgba(187, 148, 87, 0.45);
+    }
+
+    .tp-testimonial-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--tp-cinnamon);
+    }
+
+    .tp-ai-box {
+        background-color: var(--tp-parchment);
+        border: 1px solid var(--tp-camel);
+        color: var(--tp-espresso);
+    }
+
+    .tp-cta-cozy {
+        background: linear-gradient(135deg, rgba(111, 29, 27, 0.90) 0%, rgba(67, 40, 24, 0.88) 100%), url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        border: 1px solid var(--tp-camel);
+    }
+</style>
+
+<!-- 1. Secțiune Hero Cozy + Jurnal Itinerariu -->
+<section class="tp-hero-cozy text-white rounded-4 p-4 p-md-5 mb-5 shadow-lg">
+    <div class="row align-items-center g-4 py-2">
+        <div class="col-lg-6">
+            <span class="badge rounded-pill tp-badge-cream fw-semibold px-3 py-2 mb-3 shadow-sm">
+                <i class="bi bi-cup-hot-fill me-1" style="color: #6F1D1B;"></i> Trip Planner • Escapade fără griji
+            </span>
+            <h1 class="display-5 fw-bold tp-serif mb-3" style="color: #FFFDF9;">
+                Planifică povești de călătorie, <span style="color: #FFE6A7;">împreună cu cei dragi</span>
+            </h1>
+            <p class="lead mb-4" style="color: rgba(255, 230, 167, 0.88);">
+                Strânge toate ideile într-un singur itinerariu cald și clar: împarte activitățile pe zile, atașează poze sau clipuri video și lasă asistentul AI să îți rezume ce mai e de pregătit.
+            </p>
+
+            <div class="d-grid gap-3 d-sm-flex">
+                @if (!isAuthenticated)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn tp-btn-cream fw-bold btn-lg px-4 shadow">
+                        <i class="bi bi-journal-plus me-2"></i>Începe un jurnal gratuit
+                    </a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn tp-btn-outline-cream btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Autentificare
+                    </a>
+                }
+                else
+                {
+                    <div class="rounded-3 px-4 py-3" style="background-color: rgba(255, 230, 167, 0.14); border: 1px solid #BB9457;">
+                        <span class="fw-semibold" style="color: #FFE6A7;">
+                            <i class="bi bi-stars me-2"></i>
+                            Bine ai revenit, <strong>@User.Identity!.Name</strong>! Pregătit pentru următoarea destinație?
+                        </span>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small" style="color: rgba(255, 230, 167, 0.82);">
+                <span><i class="bi bi-check2-circle me-1" style="color: #BB9457;"></i> Organizator & Participanți</span>
+                <span><i class="bi bi-check2-circle me-1" style="color: #BB9457;"></i> Foto & Video Embed</span>
+                <span><i class="bi bi-check2-circle me-1" style="color: #BB9457;"></i> Rezumat AI instant</span>
+            </div>
+        </div>
+
+        <!-- Card Demonstrativ (Mockup Itinerariu Cozy) -->
+        <div class="col-lg-6">
+            <div class="rounded-4 overflow-hidden shadow-lg" style="background-color: #FFFDF9; border: 1px solid #BB9457; color: #432818;">
+                <div style="height: 135px; overflow: hidden; position: relative;">
+                    <img src="https://images.unsplash.com/photo-1513581166391-887a96ddeafd?auto=format&fit=crop&w=900&q=80"
+                         alt="Toscana" class="w-100 h-100" style="object-fit: cover;">
+                    <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(67,40,24,0.9), rgba(67,40,24,0.2));"
+                         class="d-flex justify-content-between align-items-end p-3 text-white">
+                        <div>
+                            <span class="badge tp-badge-cream fw-semibold mb-1">Exemplu itinerariu</span>
+                            <h5 class="fw-bold tp-serif mb-0" style="color: #FFE6A7;">Weekend în Toscana</h5>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" class="tp-avatar" alt="Alex">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" class="tp-avatar" alt="Maria">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" class="tp-avatar" alt="Radu">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="list-group list-group-flush rounded-3 mb-3" style="border: 1px solid rgba(187,148,87,0.4);">
+                        <div class="list-group-item d-flex justify-content-between align-items-center py-2" style="background-color: #FFFDF9;">
+                            <div>
+                                <div class="fw-semibold small" style="color: #432818;">Cazare la vilă printre podgorii</div>
+                                <small style="color: #99582A;">Asignat: Alex P.</small>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #FFE6A7; color: #432818; border: 1px solid #BB9457;">Finalizată</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center py-2" style="background-color: #FFFDF9;">
+                            <div>
+                                <div class="fw-semibold small" style="color: #432818;">Degustare locală & tur Florența</div>
+                                <small style="color: #99582A;">Asignat: Maria I. • <i class="bi bi-youtube" style="color: #6F1D1B;"></i> Video atașat</small>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #99582A; color: #FFE6A7;">În desfășurare</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center py-2" style="background-color: #FFFDF9;">
+                            <div>
+                                <div class="fw-semibold small" style="color: #432818;">Rezervare cină la apus</div>
+                                <small style="color: #99582A;">Asignat: Radu C.</small>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #6F1D1B; color: #FFE6A7;">De făcut</span>
+                        </div>
+                    </div>
+
+                    <div class="tp-ai-box rounded-3 p-3">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-stars me-2" style="color: #6F1D1B;"></i>
+                            <strong class="small" style="color: #6F1D1B;">Rezumat Asistent AI</strong>
+                        </div>
+                        <p class="mb-0 small" style="color: #432818;">
+                            Cazarea este confirmată, iar turul din Florența este în curs de rezervare. Mai rămâne doar masa de seară din ziua a doua.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Avantajele platformei -->
+<section class="mb-5 py-3">
+    <div class="text-center mb-5">
+        <span class="fw-bold text-uppercase small" style="color: #99582A; letter-spacing: 1px;">Totul într-un singur loc</span>
+        <h2 class="fw-bold tp-serif mt-1" style="color: #432818;">De ce să îți organizezi escapadele aici</h2>
+        <p class="col-lg-7 mx-auto" style="color: #6b4c3b;">
+            Fără zeci de link-uri pierdute prin conversații — fiecare zi a călătoriei are propriul ei loc bine pus la punct.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 rounded-4 tp-cozy-card p-2">
+                <div class="card-body">
+                    <div class="tp-icon-cozy mb-3">
+                        <i class="bi bi-compass"></i>
+                    </div>
+                    <h5 class="card-title fw-bold tp-serif" style="color: #432818;">Itinerarii pe zile</h5>
+                    <p class="card-text small" style="color: #6b4c3b;">
+                        Așezi activitățile în ordine cronologică, cu intervale orare, notițe utile, fotografii și clipuri YouTube/Vimeo.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 rounded-4 tp-cozy-card p-2">
+                <div class="card-body">
+                    <div class="tp-icon-cozy mb-3">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h5 class="card-title fw-bold tp-serif" style="color: #432818;">Echipă & Sarcinile fiecăruia</h5>
+                    <p class="card-text small" style="color: #6b4c3b;">
+                        Inviți prietenii în călătorie și atribui clar cine se ocupă de cazare, bilete sau rezervări, cu statusuri actualizate.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 rounded-4 tp-cozy-card p-2">
+                <div class="card-body">
+                    <div class="tp-icon-cozy mb-3">
+                        <i class="bi bi-chat-heart-fill"></i>
+                    </div>
+                    <h5 class="card-title fw-bold tp-serif" style="color: #432818;">Note & Comentarii</h5>
+                    <p class="card-text small" style="color: #6b4c3b;">
+                        Schimbați păreri și recomandări direct sub fiecare obiectiv turistic, păstrând toate detaliile ordonate.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 rounded-4 tp-cozy-card p-2">
+                <div class="card-body">
+                    <div class="tp-icon-cozy mb-3">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                    <h5 class="card-title fw-bold tp-serif" style="color: #432818;">Rezumat AI inteligent</h5>
+                    <p class="card-text small" style="color: #6b4c3b;">
+                        Primești instant o privire de ansamblu cu ce este gata și ce mai trebuie bifat înainte să porniți la drum.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Exemple de călătorii cozy -->
+<section class="mb-5 py-3">
+    <div class="text-center mb-5">
+        <span class="fw-bold text-uppercase small" style="color: #99582A; letter-spacing: 1px;">Inspirație de drum</span>
+        <h2 class="fw-bold tp-serif mt-1" style="color: #432818;">Exemple de călătorii planificate</h2>
+        <p style="color: #6b4c3b;">Descoperă cum își organizează alte grupuri escapadele în Trip Planner.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Călătoria 1: Cabană în Bucovina -->
+        <div class="col-md-4">
+            <div class="card h-100 rounded-4 overflow-hidden tp-cozy-card">
+                <div class="tp-trip-img-wrapper">
+                    <span class="badge fw-semibold tp-trip-badge shadow-sm">Retreat • 3 zile</span>
+                    <img src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=800&q=80" alt="Cabană la munte">
+                    <div class="tp-trip-overlay-title">
+                        <h4 class="fw-bold tp-serif mb-0" style="color: #FFE6A7;">Cabană în Bucovina</h4>
+                        <small style="color: rgba(255,230,167,0.85);"><i class="bi bi-geo-alt-fill me-1"></i>România • 6 participanți</small>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <ul class="list-unstyled small mb-4" style="color: #5c4033;">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Rezervare cabană cu șemineu & ciubăr</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Traseu ușor prin pădure & picnic</li>
+                        <li><i class="bi bi-clock-fill me-2" style="color: #6F1D1B;"></i>Listă cumpărături pentru cină</li>
+                    </ul>
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: #432818;">
+                            <span>Progres pregătire</span>
+                            <span style="color: #6F1D1B;">85%</span>
+                        </div>
+                        <div class="progress" style="height: 7px; background-color: #FFE6A7;">
+                            <div class="progress-bar" style="width: 85%; background-color: #6F1D1B;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Călătoria 2: Toamnă în Praga -->
+        <div class="col-md-4">
+            <div class="card h-100 rounded-4 overflow-hidden tp-cozy-card">
+                <div class="tp-trip-img-wrapper">
+                    <span class="badge fw-semibold tp-trip-badge shadow-sm">City Break • 4 zile</span>
+                    <img src="https://images.unsplash.com/photo-1541849546-216549ae216d?auto=format&fit=crop&w=800&q=80" alt="Toamnă în Praga">
+                    <div class="tp-trip-overlay-title">
+                        <h4 class="fw-bold tp-serif mb-0" style="color: #FFE6A7;">Toamnă în Praga</h4>
+                        <small style="color: rgba(255,230,167,0.85);"><i class="bi bi-geo-alt-fill me-1"></i>Cehia • 4 participanți</small>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <ul class="list-unstyled small mb-4" style="color: #5c4033;">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Plimbare la răsărit pe Podul Carol</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Tur cafenele istorice & librării</li>
+                        <li><i class="bi bi-circle me-2" style="color: #BB9457;"></i>Bilete la Castelul din Praga</li>
+                    </ul>
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: #432818;">
+                            <span>Progres pregătire</span>
+                            <span style="color: #99582A;">70%</span>
+                        </div>
+                        <div class="progress" style="height: 7px; background-color: #FFE6A7;">
+                            <div class="progress-bar" style="width: 70%; background-color: #99582A;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Călătoria 3: Apus pe Coasta Amalfi -->
+        <div class="col-md-4">
+            <div class="card h-100 rounded-4 overflow-hidden tp-cozy-card">
+                <div class="tp-trip-img-wrapper">
+                    <span class="badge fw-semibold tp-trip-badge shadow-sm">Vacanță • 5 zile</span>
+                    <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=80" alt="Coasta Amalfi">
+                    <div class="tp-trip-overlay-title">
+                        <h4 class="fw-bold tp-serif mb-0" style="color: #FFE6A7;">Coasta Amalfi la Apus</h4>
+                        <small style="color: rgba(255,230,167,0.85);"><i class="bi bi-geo-alt-fill me-1"></i>Italia • 5 participanți</small>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <ul class="list-unstyled small mb-4" style="color: #5c4033;">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Plimbare cu barca între Positano și Ravello</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Închiriere mașină & cazare cu terasă</li>
+                        <li><i class="bi bi-check-circle-fill me-2" style="color: #99582A;"></i>Cină tradițională cu paste de casă</li>
+                    </ul>
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: #432818;">
+                            <span>Progres pregătire</span>
+                            <span style="color: #432818;">100%</span>
+                        </div>
+                        <div class="progress" style="height: 7px; background-color: #FFE6A7;">
+                            <div class="progress-bar" style="width: 100%; background-color: #432818;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Testimoniale pe fundal crem cald (#FFE6A7) -->
+<section class="mb-5 py-5 tp-testimonial-section rounded-4 px-4 shadow-sm">
+    <div class="text-center mb-4">
+        <span class="fw-bold text-uppercase small" style="color: #6F1D1B; letter-spacing: 1px;">Păreri din comunitate</span>
+        <h2 class="fw-bold tp-serif mt-1" style="color: #432818;">Ce spun călătorii noștri</h2>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-2" style="background-color: #FFFDF9;">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2" style="color: #99582A;">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="fst-italic mb-4" style="color: #5c4033;">
+                        „Am organizat un weekend la cabană pentru 10 prieteni fără niciun stres. Fiecare a știut exact de ce se ocupă.”
+                    </p>
+                    <div class="d-flex align-items-center mt-auto">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
+                             alt="Andrei Munteanu" class="tp-testimonial-avatar me-3">
+                        <div>
+                            <h6 class="fw-bold mb-0" style="color: #432818;">Andrei Munteanu</h6>
+                            <small style="color: #99582A;">Organizator grup</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-2" style="background-color: #FFFDF9;">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2" style="color: #99582A;">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="fst-italic mb-4" style="color: #5c4033;">
+                        „Rezumatul AI ne-a arătat imediat ce rezervări mai erau nefinalizate cu două zile înainte de plecare.”
+                    </p>
+                    <div class="d-flex align-items-center mt-auto">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80"
+                             alt="Elena Dumitrescu" class="tp-testimonial-avatar me-3">
+                        <div>
+                            <h6 class="fw-bold mb-0" style="color: #432818;">Elena Dumitrescu</h6>
+                            <small style="color: #99582A;">Participant călătorie</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-2" style="background-color: #FFFDF9;">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2" style="color: #99582A;">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-half"></i>
+                    </div>
+                    <p class="fst-italic mb-4" style="color: #5c4033;">
+                        „Îmi place enorm că putem salva clipuri de prezentare și comentarii direct sub fiecare loc pe care vrem să îl vizităm.”
+                    </p>
+                    <div class="d-flex align-items-center mt-auto">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80"
+                             alt="Radu Constantin" class="tp-testimonial-avatar me-3">
+                        <div>
+                            <h6 class="fw-bold mb-0" style="color: #432818;">Radu Constantin</h6>
+                            <small style="color: #99582A;">Membru Trip Planner</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Call-to-Action Final Cozy -->
+@if (!isAuthenticated)
+{
+    <section class="tp-cta-cozy text-white text-center rounded-4 p-5 mb-4 shadow-lg">
+        <div class="col-lg-8 mx-auto py-2">
+            <h2 class="fw-bold tp-serif mb-3" style="color: #FFE6A7;">Pregătit pentru următoarea escapadă?</h2>
+            <p class="lead mb-4" style="color: rgba(255, 230, 167, 0.88);">
+                Creează-ți un cont gratuit și adună-ți prietenii pentru a planifica următoarea destinație de poveste.
+            </p>
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn tp-btn-cream fw-bold btn-lg px-4 shadow">
+                    <i class="bi bi-compass-fill me-2" style="color: #6F1D1B;"></i>Înregistrează-te acum
+                </a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn tp-btn-outline-cream btn-lg px-4">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Am deja cont (Login)
+                </a>
+            </div>
+        </div>
+    </section>
+}
