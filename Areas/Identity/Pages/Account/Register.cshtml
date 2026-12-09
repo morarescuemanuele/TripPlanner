@@ -1,77 +1,266 @@
 @page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Înregistrare";
 }
 
-<h1>@ViewData["Title"]</h1>
+<style>
+    .tp-eye-btn {
+        color: #99582A;
+        transition: color 0.2s ease;
+        box-shadow: none !important;
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" aria-required="true" placeholder="Prenume" />
-                <label asp-for="Input.FirstName">First Name</label>
-                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" aria-required="true" placeholder="Nume" />
-                <label asp-for="Input.LastName">Last Name</label>
-                <span asp-validation-for="Input.LastName" class="text-danger"></span>
-            </div> 
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
+        .tp-eye-btn:hover {
+            color: #6F1D1B;
+        }
+    input::-ms-reveal,
+    input::-ms-clear {
+        display: none;
+    }
+
+    .tp-register-wrapper {
+        min-height: 78vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tp-register-card {
+        background-color: #FFFDF9;
+        border: 1px solid rgba(187, 148, 87, 0.45);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(67, 40, 24, 0.12);
+        max-width: 960px;
+        width: 100%;
+    }
+
+    .tp-register-side-img {
+        background: linear-gradient(160deg, rgba(67, 40, 24, 0.84) 0%, rgba(111, 29, 27, 0.82) 100%), url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
+        color: #FFE6A7;
+        padding: 2.75rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .tp-input-cozy {
+        background-color: #FFF9EB;
+        border: 1px solid rgba(187, 148, 87, 0.55);
+        color: #432818;
+        border-radius: 0.75rem;
+    }
+
+        .tp-input-cozy:focus {
+            background-color: #FFFFFF;
+            border-color: #99582A;
+            box-shadow: 0 0 0 0.2rem rgba(153, 88, 42, 0.2);
+            color: #432818;
+        }
+
+    .tp-btn-register {
+        background-color: #6F1D1B;
+        border: 1px solid #6F1D1B;
+        color: #FFE6A7;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.75rem;
+        transition: all 0.25s ease;
+    }
+
+        .tp-btn-register:hover {
+            background-color: #541513;
+            border-color: #541513;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+    .tp-link-cozy {
+        color: #99582A;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .tp-link-cozy:hover {
+            color: #6F1D1B;
+            text-decoration: underline;
+        }
+</style>
+
+<div class="tp-register-wrapper py-4">
+    <div class="tp-register-card">
+        <div class="row g-0">
+            <!-- Coloana stângă: Imagine atmosferică & beneficii -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="tp-register-side-img">
                     <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
+                        <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold"
+                              style="background-color: #FFE6A7; color: #432818;">
+                            <i class="bi bi-compass-fill me-1" style="color: #6F1D1B;"></i> TripPlanner
+                        </span>
+                        <h3 class="fw-bold mb-3" style="font-family: 'Lora', Georgia, serif; color: #FFFDF9;">
+                            Începe-ți propriul jurnal de călătorii
+                        </h3>
+                        <p class="small mb-4" style="color: rgba(255, 230, 167, 0.88);">
+                            Creează-ți un cont gratuit și adună-ți prietenii într-un singur loc pentru a organiza fiecare escapadă fără stres.
                         </p>
+
+                        <ul class="list-unstyled small" style="color: #FFE6A7;">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill me-2" style="color: #BB9457;"></i>
+                                Itinerarii organizate cronologic pe zile
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill me-2" style="color: #BB9457;"></i>
+                                Sarcinile împărțite clar între participanți
+                            </li>
+                            <li>
+                                <i class="bi bi-check-circle-fill me-2" style="color: #BB9457;"></i>
+                                Rezumat AI instant al pregătirilor
+                            </li>
+                        </ul>
                     </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
+
+                    <div class="p-3 rounded-3" style="background-color: rgba(255, 230, 167, 0.12); border: 1px solid rgba(187, 148, 87, 0.4);">
+                        <small class="d-block fst-italic" style="color: #FFE6A7;">
+                            „Cele mai frumoase amintiri se nasc atunci când tot grupul știe ce urmează, fără haos organizatoric.”
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coloana dreaptă: Formularul de Register -->
+            <div class="col-lg-7 p-4 p-md-5">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1" style="font-family: 'Lora', Georgia, serif; color: #432818;">
+                        Creează cont nou
+                    </h2>
+                    <p class="small mb-0" style="color: #6b4c3b;">
+                        Completează datele de mai jos pentru a te alătura comunității TripPlanner.
+                    </p>
+                </div>
+
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+
+                    <!-- Prenume & Nume pe același rând -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Input.FirstName" class="form-label fw-semibold small" style="color: #432818;">
+                                <i class="bi bi-person me-1" style="color: #99582A;"></i>Prenume
+                            </label>
+                            <input asp-for="Input.FirstName" class="form-control form-control-lg tp-input-cozy fs-6"
+                                   autocomplete="given-name" aria-required="true" placeholder="Ex: Andrei" />
+                            <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
                         </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.LastName" class="form-label fw-semibold small" style="color: #432818;">
+                                <i class="bi bi-person-badge me-1" style="color: #99582A;"></i>Nume
+                            </label>
+                            <input asp-for="Input.LastName" class="form-control form-control-lg tp-input-cozy fs-6"
+                                   autocomplete="family-name" aria-required="true" placeholder="Ex: Popescu" />
+                            <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label fw-semibold small" style="color: #432818;">
+                            <i class="bi bi-envelope me-1" style="color: #99582A;"></i>Adresă de email
+                        </label>
+                        <input asp-for="Input.Email" class="form-control form-control-lg tp-input-cozy fs-6"
+                               autocomplete="username" aria-required="true" placeholder="nume@exemplu.ro" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-6">
+                            <label asp-for="Input.Password" class="form-label fw-semibold small" style="color: #432818;">
+                                <i class="bi bi-lock me-1" style="color: #99582A;"></i>Parolă
+                            </label>
+                            <div class="position-relative">
+                                <input asp-for="Input.Password" class="form-control form-control-lg tp-input-cozy fs-6 pe-5"
+                                       autocomplete="new-password" aria-required="true" placeholder="••••••••" />
+                                <button type="button" class="btn border-0 position-absolute top-50 end-0 translate-middle-y me-1 tp-eye-btn"
+                                        aria-label="Arată sau ascunde parola">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.ConfirmPassword" class="form-label fw-semibold small" style="color: #432818;">
+                                <i class="bi bi-shield-lock me-1" style="color: #99582A;"></i>Confirmă parola
+                            </label>
+                            <div class="position-relative">
+                                <input asp-for="Input.ConfirmPassword" class="form-control form-control-lg tp-input-cozy fs-6 pe-5"
+                                       autocomplete="new-password" aria-required="true" placeholder="••••••••" />
+                                <button type="button" class="btn border-0 position-absolute top-50 end-0 translate-middle-y me-1 tp-eye-btn"
+                                        aria-label="Arată sau ascunde parola">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <small style="color: #8c6d5c;">
+                            <i class="bi bi-info-circle me-1"></i>Minim 6 caractere, incluzând o literă mare, o cifră și un caracter special.
+                        </small>
+                    </div>
+
+                    <button id="registerSubmit" type="submit" class="btn tp-btn-register w-100 mb-3 shadow-sm">
+                        <i class="bi bi-person-plus-fill me-2"></i>Creează contul
+                    </button>
+
+                    <div class="text-center pt-2 border-top" style="border-color: rgba(187, 148, 87, 0.3) !important;">
+                        <span class="small" style="color: #6b4c3b;">Ai deja un cont TripPlanner?</span>
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="small tp-link-cozy ms-1">
+                            Autentifică-te
+                        </a>
+                    </div>
+                </form>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <hr class="my-4" style="border-color: rgba(187, 148, 87, 0.35);" />
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="text-center">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn btn-outline-secondary btn-sm me-2" name="provider" value="@provider.Name">
+                                Continuă cu @provider.DisplayName
+                            </button>
+                        }
                     </form>
                 }
-            }
-        </section>
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.tp-eye-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const input = btn.previousElementSibling;
+                const icon = btn.querySelector('i');
+
+                if (input instanceof HTMLInputElement && icon) {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.replace('bi-eye', 'bi-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.replace('bi-eye-slash', 'bi-eye');
+                    }
+                }
+            });
+        });
+    </script>
 }

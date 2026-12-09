@@ -2,82 +2,220 @@
 @model LoginModel
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Autentificare";
 }
 
-<h1>@ViewData["Title"]</h1>
-<div class="row">
-    <div class="col-md-4">
-        <section>
-            <form id="account" method="post">
-                <h2>Use a local account to log in.</h2>
-                <hr />
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label asp-for="Input.Email" class="form-label">Email</label>
-                    <span asp-validation-for="Input.Email" class="text-danger"></span>
-                </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
-                    <label asp-for="Input.Password" class="form-label">Password</label>
-                    <span asp-validation-for="Input.Password" class="text-danger"></span>
-                </div>
-                <div class="checkbox mb-3">
-                    <label asp-for="Input.RememberMe" class="form-label">
-                        <input class="form-check-input" asp-for="Input.RememberMe" />
-                        @Html.DisplayNameFor(m => m.Input.RememberMe)
-                    </label>
-                </div>
-                <div>
-                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
-                </div>
-                <div>
-                    <p>
-                        <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
-                    </p>
-                    <p>
-                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
-                    </p>
-                    <p>
-                        <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
-                    </p>
-                </div>
-            </form>
-        </section>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to log in.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
+<style>
+    .tp-eye-btn {
+        color: #99582A;
+        transition: color 0.2s ease;
+        box-shadow: none !important;
+    }
+
+        .tp-eye-btn:hover {
+            color: #6F1D1B;
+        }
+
+    input::-ms-reveal,
+    input::-ms-clear {
+        display: none;
+    }
+
+    .tp-login-wrapper {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tp-login-card {
+        background-color: #FFFDF9;
+        border: 1px solid rgba(187, 148, 87, 0.45);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(67, 40, 24, 0.12);
+        max-width: 920px;
+        width: 100%;
+    }
+
+    .tp-login-side-img {
+        background: linear-gradient(160deg, rgba(67, 40, 24, 0.82) 0%, rgba(111, 29, 27, 0.84) 100%), url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
+        color: #FFE6A7;
+        padding: 2.75rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .tp-input-cozy {
+        background-color: #FFF9EB;
+        border: 1px solid rgba(187, 148, 87, 0.55);
+        color: #432818;
+        border-radius: 0.75rem;
+    }
+
+        .tp-input-cozy:focus {
+            background-color: #FFFFFF;
+            border-color: #99582A;
+            box-shadow: 0 0 0 0.2rem rgba(153, 88, 42, 0.2);
+            color: #432818;
+        }
+
+    .tp-btn-login {
+        background-color: #6F1D1B;
+        border: 1px solid #6F1D1B;
+        color: #FFE6A7;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.75rem;
+        transition: all 0.25s ease;
+    }
+
+        .tp-btn-login:hover {
+            background-color: #541513;
+            border-color: #541513;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+    .tp-link-cozy {
+        color: #99582A;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .tp-link-cozy:hover {
+            color: #6F1D1B;
+            text-decoration: underline;
+        }
+</style>
+
+<div class="tp-login-wrapper py-4">
+    <div class="tp-login-card">
+        <div class="row g-0">
+            <!-- Coloana stângă: Imagine atmosferică & mesaj -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="tp-login-side-img">
                     <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
+                        <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold"
+                              style="background-color: #FFE6A7; color: #432818;">
+                            <i class="bi bi-compass-fill me-1" style="color: #6F1D1B;"></i> TripPlanner
+                        </span>
+                        <h3 class="fw-bold mb-3" style="font-family: 'Lora', Georgia, serif; color: #FFFDF9;">
+                            Bine ai revenit în jurnalul tău de călătorii
+                        </h3>
+                        <p class="small mb-0" style="color: rgba(255, 230, 167, 0.88);">
+                            Intră în cont pentru a verifica itinerariile active, activitățile atribuite și rezumatul pregătirilor.
                         </p>
                     </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
+
+                    <div class="p-3 rounded-3" style="background-color: rgba(255, 230, 167, 0.12); border: 1px solid rgba(187, 148, 87, 0.4);">
+                        <small class="d-block fst-italic" style="color: #FFE6A7;">
+                            „Fiecare escapadă reușită începe cu un plan simplu, împărtășit cu oamenii potriviți.”
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coloana dreaptă: Formularul de Login -->
+            <div class="col-lg-7 p-4 p-md-5">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1" style="font-family: 'Lora', Georgia, serif; color: #432818;">
+                        Autentificare
+                    </h2>
+                    <p class="small mb-0" style="color: #6b4c3b;">
+                        Introdu adresa de email și parola contului tău TripPlanner.
+                    </p>
+                </div>
+
+                <form id="account" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label fw-semibold small" style="color: #432818;">
+                            <i class="bi bi-envelope me-1" style="color: #99582A;"></i>Adresă de email
+                        </label>
+                        <input asp-for="Input.Email" class="form-control form-control-lg tp-input-cozy fs-6"
+                               autocomplete="username" aria-required="true" placeholder="nume@exemplu.ro" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label asp-for="Input.Password" class="form-label fw-semibold small" style="color: #432818;">
+                                <i class="bi bi-lock me-1" style="color: #99582A;"></i>Parolă
+                            </label>
+                            <a id="forgot-password" asp-page="./ForgotPassword" class="small tp-link-cozy">
+                                Ai uitat parola?
+                            </a>
                         </div>
+                        <div class="position-relative">
+                            <input asp-for="Input.Password" class="form-control form-control-lg tp-input-cozy fs-6 pe-5"
+                                   autocomplete="current-password" aria-required="true" placeholder="••••••••" />
+                            <button type="button" class="btn border-0 position-absolute top-50 end-0 translate-middle-y me-1 tp-eye-btn"
+                                    aria-label="Arată sau ascunde parola">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" asp-for="Input.RememberMe"
+                               style="border-color: #99582A;" />
+                        <label class="form-check-label small" asp-for="Input.RememberMe" style="color: #5c4033;">
+                            Ține-mă minte pe acest dispozitiv
+                        </label>
+                    </div>
+
+                    <button id="login-submit" type="submit" class="btn tp-btn-login w-100 mb-3 shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Intră în cont
+                    </button>
+
+                    <div class="text-center pt-2 border-top" style="border-color: rgba(187, 148, 87, 0.3) !important;">
+                        <span class="small" style="color: #6b4c3b;">Nu ai încă un cont?</span>
+                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="small tp-link-cozy ms-1">
+                            Înregistrează-te gratuit
+                        </a>
+                    </div>
+                </form>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <hr class="my-4" style="border-color: rgba(187, 148, 87, 0.35);" />
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="text-center">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn btn-outline-secondary btn-sm me-2" name="provider" value="@provider.Name">
+                                Continuă cu @provider.DisplayName
+                            </button>
+                        }
                     </form>
                 }
-            }
-        </section>
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.tp-eye-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const input = btn.previousElementSibling;
+                const icon = btn.querySelector('i');
+
+                if (input instanceof HTMLInputElement && icon) {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.replace('bi-eye', 'bi-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.replace('bi-eye-slash', 'bi-eye');
+                    }
+                }
+            });
+        });
+    </script>
 }
