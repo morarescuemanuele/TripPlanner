@@ -37,5 +37,9 @@ namespace TripPlanner.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+        public virtual ICollection<ActivityMedia>? Media { get; set; }
+
+        public virtual ICollection<ActivityAssignment>? Assignments { get; set; }
     }
 }
