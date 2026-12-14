@@ -8,30 +8,30 @@ namespace TripPlanner.Models
         [Key]
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Title is required")]
+        [Required(ErrorMessage = "Titlul este obligatoriu")]
         public string Title { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Destination is required")]
+        [Required(ErrorMessage = "Destinația este obligatorie")]
         public string Destination { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Description is required")]
+        [Required(ErrorMessage = "Descrierea este obligatorie")]
         public string Description { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Start date is required")]
+        [Required(ErrorMessage = "Data de început este obligatorie")]
         public DateTime StartDate { get; set; }
 
-        [Required(ErrorMessage = "End date is required")]
+        [Required(ErrorMessage = "Data de sfârșit este obligatorie")]
         public DateTime EndDate { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        [Required]
-        public string OrganizerId { get; set; } = string.Empty;
+        public string? OrganizerId { get; set; }
 
         [ForeignKey("OrganizerId")]
         public virtual ApplicationUser? Organizer { get; set; }
 
         public virtual ICollection<Activity>? Activities { get; set; }
         public virtual ICollection<TripParticipant>? Participants { get; set; }
+        
     }
 }

@@ -1,0 +1,356 @@
+﻿@model TripPlanner.Models.Trip
+@using Microsoft.AspNetCore.Identity
+@using TripPlanner.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    string? currentUserId = UserManager.GetUserId(User);
+    bool isAdmin = User.IsInRole("Admin");
+    bool isOrganizer = Model.OrganizerId == currentUserId;
+    bool canManageTrip = isOrganizer || isAdmin;
+
+    int totalDays = (Model.EndDate.Date - Model.StartDate.Date).Days + 1;
+
+    var orderedActivities = Model.Activities?
+        .OrderBy(a => a.StartDate)
+        .ToList() ?? new List<Activity>();
+
+    var participants = Model.Participants?
+        .Where(p => p.UserId != Model.OrganizerId)
+        .OrderBy(p => p.JoinedAt)
+        .ToList() ?? new List<TripParticipant>();
+
+    string organizerName = Model.Organizer != null
+        ? $"{Model.Organizer.FirstName} {Model.Organizer.LastName}".Trim()
+        : "Organizator";
+
+    if (string.IsNullOrWhiteSpace(organizerName))
+    {
+        organizerName = Model.Organizer?.Email ?? "Organizator";
+    }
+}
+
+<style>
+    .tp-serif {
+        font-family: 'Lora', Georgia, serif;
+    }
+
+    .tp-show-hero {
+        background: linear-gradient(135deg, rgba(67, 40, 24, 0.92) 0%, rgba(111, 29, 27, 0.86) 100%), url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        border: 1px solid #BB9457;
+        border-radius: 1.25rem;
+        color: #FFFDF9;
+    }
+
+    .tp-card-cozy {
+        background-color: #FFFDF9;
+        border: 1px solid rgba(187, 148, 87, 0.42);
+        border-radius: 1.15rem;
+        box-shadow: 0 12px 30px rgba(67, 40, 24, 0.07);
+    }
+
+    .tp-btn-cream {
+        background-color: #FFE6A7;
+        border: 1px solid #FFE6A7;
+        color: #432818;
+        font-weight: 600;
+        border-radius: 0.7rem;
+        transition: all 0.2s ease;
+    }
+
+        .tp-btn-cream:hover {
+            background-color: #f7d98c;
+            color: #432818;
+            transform: translateY(-1px);
+        }
+
+    .tp-btn-burgundy {
+        background-color: #6F1D1B;
+        border: 1px solid #6F1D1B;
+        color: #FFE6A7;
+        font-weight: 600;
+        border-radius: 0.7rem;
+        transition: all 0.2s ease;
+    }
+
+        .tp-btn-burgundy:hover {
+            background-color: #541513;
+            border-color: #541513;
+            color: #FFFFFF;
+        }
+
+    .tp-activity-item {
+        background-color: #FFF9EB;
+        border: 1px solid rgba(187, 148, 87, 0.45);
+        border-left: 4px solid #99582A;
+        border-radius: 0.85rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .tp-activity-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 40, 24, 0.08);
+        }
+
+    .tp-avatar-initials {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    .tp-ai-panel {
+        background-color: #FFF9EB;
+        border: 1px solid #BB9457;
+        border-radius: 1.15rem;
+    }
+</style>
+
+<div class="py-3">
+    <div class="mb-3">
+        <a asp-controller="Trips" asp-action="Index" class="text-decoration-none small fw-semibold" style="color: #99582A;">
+            <i class="bi bi-arrow-left me-1"></i>Înapoi la lista de călătorii
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert"
+             style="background-color: #FFE6A7; border: 1px solid #99582A; color: #432818;">
+            <i class="bi bi-check-circle-fill me-2" style="color: #6F1D1B;"></i>
+            <strong>@TempData["SuccessMessage"]</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>@TempData["ErrorMessage"]</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <section class="tp-show-hero p-4 p-md-5 mb-4 shadow">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-4">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                          style="background-color: #FFE6A7; color: #432818;">
+                        <i class="bi bi-geo-alt-fill me-1" style="color: #6F1D1B;"></i>@Model.Destination
+                    </span>
+                    <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                          style="background-color: rgba(255, 230, 167, 0.16); color: #FFE6A7; border: 1px solid #BB9457;">
+                        <i class="bi bi-clock-history me-1"></i>@totalDays @(totalDays == 1 ? "zi" : "zile")
+                    </span>
+                </div>
+
+                <h1 class="display-6 fw-bold tp-serif mb-3" style="color: #FFFDF9;">
+                    @Model.Title
+                </h1>
+
+                <div class="d-flex flex-wrap gap-4 small" style="color: rgba(255, 230, 167, 0.9);">
+                    <span>
+                        <i class="bi bi-calendar3 me-1" style="color: #BB9457;"></i>
+                        <strong>Perioadă:</strong> @Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")
+                    </span>
+                    <span>
+                        <i class="bi bi-person-badge me-1" style="color: #BB9457;"></i>
+                        <strong>Organizator:</strong> @organizerName
+                    </span>
+                </div>
+            </div>
+
+            @if (canManageTrip)
+            {
+                <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                    <a asp-controller="Trips" asp-action="Edit" asp-route-id="@Model.Id"
+                       class="btn tp-btn-cream px-3 py-2 shadow-sm">
+                        <i class="bi bi-pencil-square me-1"></i>Editează
+                    </a>
+
+                    <form asp-controller="Trips" asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Sigur dorești să ștergi această călătorie? Acțiunea este ireversibilă.');">
+                        <button type="submit" class="btn btn-outline-light px-3 py-2 rounded-3">
+                            <i class="bi bi-trash3 me-1"></i>Șterge
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="tp-card-cozy p-4 mb-4">
+                <h5 class="fw-bold tp-serif mb-3" style="color: #432818;">
+                    <i class="bi bi-journal-text me-2" style="color: #99582A;"></i>Despre această călătorie
+                </h5>
+                <p class="mb-0" style="color: #5c4033; white-space: pre-line; line-height: 1.7;">@Model.Description</p>
+            </div>
+
+            <div class="tp-card-cozy p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom"
+                     style="border-color: rgba(187, 148, 87, 0.35) !important;">
+                    <div>
+                        <h5 class="fw-bold tp-serif mb-0" style="color: #432818;">
+                            <i class="bi bi-map me-2" style="color: #99582A;"></i>Itinerariu & Activități
+                            <span class="badge rounded-pill ms-2 small"
+                                  style="background-color: #FFE6A7; color: #432818; border: 1px solid #BB9457;">
+                                @orderedActivities.Count
+                            </span>
+                        </h5>
+                    </div>
+
+                    @if (isOrganizer)
+                    {
+                        <a asp-controller="Activities" asp-action="New" asp-route-tripId="@Model.Id"
+                           class="btn tp-btn-burgundy btn-sm px-3 py-2">
+                            <i class="bi bi-plus-circle me-1"></i>Adaugă activitate
+                        </a>
+                    }
+                </div>
+
+                @if (!orderedActivities.Any())
+                {
+                    <div class="text-center py-4 px-3 rounded-4" style="background-color: #FFF9EB; border: 1px dashed #BB9457;">
+                        <i class="bi bi-compass fs-2 d-block mb-2" style="color: #99582A;"></i>
+                        <p class="fw-semibold mb-1" style="color: #432818;">Nu există încă activități planificate</p>
+                        <p class="small mb-0" style="color: #6b4c3b;">
+                            @(isOrganizer
+                                ? "Adaugă prima activitate pentru a construi programul pe zile al grupului."
+                                : "Organizatorul nu a adăugat încă obiectivele și activitățile pentru această călătorie.")
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var activity in orderedActivities)
+                        {
+                            string statusLabel = activity.Status switch
+                            {
+                                ActivityStatus.Finalizat => "Finalizat",
+                                ActivityStatus.InDesfasurare => "În desfășurare",
+                                _ => "De făcut"
+                            };
+
+                            string statusStyle = activity.Status switch
+                            {
+                                ActivityStatus.Finalizat => "background-color: #FFE6A7; color: #432818; border: 1px solid #BB9457;",
+                                ActivityStatus.InDesfasurare => "background-color: #99582A; color: #FFE6A7;",
+                                _ => "background-color: #6F1D1B; color: #FFE6A7;"
+                            };
+
+                            <div class="tp-activity-item p-3 p-md-4">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <h6 class="fw-bold tp-serif mb-1" style="color: #432818;">
+                                            @activity.Title
+                                        </h6>
+                                        <small style="color: #99582A;">
+                                            <i class="bi bi-clock me-1"></i>
+                                            @activity.StartDate.ToString("dd MMM, HH:mm") – @activity.EndDate.ToString("dd MMM, HH:mm")
+                                        </small>
+                                    </div>
+
+                                    <span class="badge rounded-pill px-3 py-2" style="@statusStyle">
+                                        @statusLabel
+                                    </span>
+                                </div>
+
+                                <p class="small mb-0 mt-2" style="color: #5c4033;">
+                                    @activity.Description
+                                </p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="tp-card-cozy p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+                     style="border-color: rgba(187, 148, 87, 0.35) !important;">
+                    <h5 class="fw-bold tp-serif mb-0" style="color: #432818;">
+                        <i class="bi bi-people-fill me-2" style="color: #99582A;"></i>Participanți
+                    </h5>
+                    <span class="badge rounded-pill"
+                          style="background-color: #FFE6A7; color: #432818; border: 1px solid #BB9457;">
+                        @(participants.Count + 1)
+                    </span>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-center justify-content-between p-2 rounded-3"
+                         style="background-color: #FFF9EB; border: 1px solid rgba(187, 148, 87, 0.45);">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                            <div class="tp-avatar-initials" style="background-color: #6F1D1B; color: #FFE6A7;">
+                                @(organizerName.Substring(0, 1).ToUpper())
+                            </div>
+                            <div class="text-truncate">
+                                <div class="fw-semibold small text-truncate" style="color: #432818;">@organizerName</div>
+                                <small class="d-block text-truncate" style="color: #8c6d5c;">@Model.Organizer?.Email</small>
+                            </div>
+                        </div>
+                        <span class="badge rounded-pill ms-2" style="background-color: #6F1D1B; color: #FFE6A7;">
+                            Organizator
+                        </span>
+                    </div>
+
+                    @if (!participants.Any())
+                    {
+                        <p class="small fst-italic mb-0 text-center py-2" style="color: #8c6d5c;">
+                            Încă nu au fost adăugați alți participanți.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var participant in participants)
+                        {
+                            string fullName = participant.User != null
+                                ? $"{participant.User.FirstName} {participant.User.LastName}".Trim()
+                                : "Participant";
+
+                            if (string.IsNullOrWhiteSpace(fullName))
+                            {
+                                fullName = participant.User?.Email ?? "Participant";
+                            }
+
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3"
+                                 style="background-color: #FFFFFF; border: 1px solid rgba(187, 148, 87, 0.3);">
+                                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                    <div class="tp-avatar-initials" style="background-color: #FFE6A7; color: #432818; border: 1px solid #BB9457;">
+                                        @(fullName.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate" style="color: #432818;">@fullName</div>
+                                        <small class="d-block text-truncate" style="color: #8c6d5c;">@participant.User?.Email</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="tp-ai-panel p-4 shadow-sm">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-stars fs-5 me-2" style="color: #6F1D1B;"></i>
+                    <h6 class="fw-bold tp-serif mb-0" style="color: #6F1D1B;">Asistent AI Itinerariu</h6>
+                </div>
+                <p class="small mb-0" style="color: #5c4033;">
+                    Nu există actualizări recente pentru această călătorie.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
