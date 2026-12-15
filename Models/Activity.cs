@@ -10,7 +10,7 @@ namespace TripPlanner.Models
         Finalizat = 2
     }
 
-    public class Activity
+    public class Activity : IValidatableObject
     {
         [Key]
         public int Id { get; set; }
@@ -22,17 +22,21 @@ namespace TripPlanner.Models
         public virtual Trip? Trip { get; set; }
 
         [Required(ErrorMessage = "Titlul este obligatoriu")]
+        [Display(Name = "Titlu")]
         public string Title { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Descrierea este obligatorie")]
+        [Display(Name = "Descriere")]
         public string Description { get; set; } = string.Empty;
 
         public ActivityStatus Status { get; set; } = ActivityStatus.DeFacut;
 
-        [Required]
+        [Required(ErrorMessage = "Data de început este obligatorie")]
+        [Display(Name = "Data de început")]
         public DateTime StartDate { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Data de sfârșit este obligatorie")]
+        [Display(Name = "Data de sfârșit")]
         public DateTime EndDate { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
@@ -41,5 +45,14 @@ namespace TripPlanner.Models
         public virtual ICollection<ActivityMedia>? Media { get; set; }
 
         public virtual ICollection<ActivityAssignment>? Assignments { get; set; }
+    
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (EndDate <= StartDate)
+            {
+                yield return new ValidationResult("Data de sfârșit trebuie să fie după data de început.", 
+                    new[] { nameof(EndDate) });
+            }
+        }
     }
 }

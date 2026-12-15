@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using TripPlanner.Data;
 using TripPlanner.Models;
+using TripPlanner.Services;
 
 namespace TripPlanner.Controllers
 {
@@ -13,22 +14,16 @@ namespace TripPlanner.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
 
+        private readonly ITripAccessService _access;
+
         public ActivitiesController(
             ApplicationDbContext db,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            ITripAccessService access)
         {
             _db = db;
             _userManager = userManager;
-        }
-
-        private bool IsOrganizer(Trip trip)
-        {
-            if (trip.OrganizerId == _userManager.GetUserId(User))
-            {
-                return true;
-            }
-
-            return false;
+            _access = access;
         }
 
         [HttpGet]
@@ -41,7 +36,7 @@ namespace TripPlanner.Controllers
                 return NotFound();
             }
 
-            if (!IsOrganizer(trip))
+            if (!await _access.IsOrganizerAsync(trip.Id, _userManager.GetUserId(User)))
             {
                 TempData["ErrorMessage"] = "Doar organizatorul poate adăuga activități.";
                 return RedirectToAction("Show", "Trips", new { id = tripId });
@@ -67,10 +62,17 @@ namespace TripPlanner.Controllers
                 return NotFound();
             }
 
-            if (!IsOrganizer(trip))
+            if (!await _access.IsOrganizerAsync(trip.Id, _userManager.GetUserId(User)))
             {
                 TempData["ErrorMessage"] = "Doar organizatorul poate adăuga activități.";
                 return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+            }
+
+            if (activity.StartDate.Date < trip.StartDate.Date || activity.EndDate.Date > trip.EndDate.Date)
+            {
+                ModelState.AddModelError(nameof(Activity.StartDate),
+                    $"Activitatea trebuie să fie în perioada călătoriei (" +
+                    $"{trip.StartDate.Date.ToString("dd.MM.yyyy")} - {trip.EndDate.Date.ToString("dd.MM.yyyy")})");
             }
 
             if (ModelState.IsValid)
@@ -89,16 +91,14 @@ namespace TripPlanner.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Activity? activity = await _db.Activities
-                .Include(a => a.Trip)
-                .FirstOrDefaultAsync(a => a.Id == id);
+            Activity? activity = await _db.Activities.FindAsync(id);
 
             if (activity == null)
             {
                 return NotFound();
             }
 
-            if (!IsOrganizer(activity.Trip!))
+            if (!await _access.IsOrganizerAsync(activity.TripId, _userManager.GetUserId(User)))
             {
                 TempData["ErrorMessage"] = "Doar organizatorul poate edita activități.";
                 return RedirectToAction("Show", "Trips", new { id = activity.TripId });
@@ -111,19 +111,31 @@ namespace TripPlanner.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Activity requestActivity)
         {
-            Activity? activity = await _db.Activities
-                .Include(a => a.Trip)
-                .FirstOrDefaultAsync(a => a.Id == id);
+            Activity? activity = await _db.Activities.FindAsync(id);
 
             if (activity == null)
             {
                 return NotFound();
             }
 
-            if (!IsOrganizer(activity.Trip!))
+            Trip? trip = await _db.Trips.FindAsync(activity.TripId);
+
+            if (trip == null)
+            {
+                return NotFound();
+            }
+
+            if (!await _access.IsOrganizerAsync(activity.TripId, _userManager.GetUserId(User)))
             {
                 TempData["ErrorMessage"] = "Doar organizatorul poate edita activități.";
                 return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+            }
+
+            if (requestActivity.StartDate.Date < trip.StartDate.Date || requestActivity.EndDate.Date > trip.EndDate.Date)
+            {
+                ModelState.AddModelError(nameof(Activity.StartDate),
+                    $"Activitatea trebuie să fie în perioada călătoriei (" +
+                    $"{trip.StartDate.Date.ToString("dd.MM.yyyy")} - {trip.EndDate.Date.ToString("dd.MM.yyyy")})");
             }
 
             if (ModelState.IsValid)
@@ -147,16 +159,14 @@ namespace TripPlanner.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id) 
         {
-            Activity? activity = await _db.Activities
-                .Include(a => a.Trip)
-                .FirstOrDefaultAsync(a => a.Id == id);
+            Activity? activity = await _db.Activities.FindAsync(id);
 
             if (activity == null)
             {
                 return NotFound();
             }
 
-            if (!IsOrganizer(activity.Trip!))
+            if (!await _access.IsOrganizerAsync(activity.TripId, _userManager.GetUserId(User)))
             {
                 TempData["ErrorMessage"] = "Doar organizatorul poate șterge activități.";
                 return RedirectToAction("Show", "Trips", new { id = activity.TripId });
