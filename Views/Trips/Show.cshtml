@@ -30,6 +30,9 @@
     {
         organizerName = Model.Organizer?.Email ?? "Organizator";
     }
+    
+    var searchResults = ViewBag.SearchResults as List<ApplicationUser>;
+    string? searchTerm = ViewBag.Search as string;
 }
 
 <style>
@@ -119,29 +122,6 @@
             <i class="bi bi-arrow-left me-1"></i>Înapoi la lista de călătorii
         </a>
     </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert"
-             style="background-color: #FFE6A7; border: 1px solid #99582A; color: #432818;">
-            <i class="bi bi-check-circle-fill me-2" style="color: #6F1D1B;"></i>
-            <strong>@TempData["SuccessMessage"]</strong>
-            <div class="d-flex gap-2 mt-3">
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        </div>
-    }
-
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <strong>@TempData["ErrorMessage"]</strong>
-            <div class="d-flex gap-2 mt-3">
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        </div>
-    }
 
     <section class="tp-show-hero p-4 p-md-5 mb-4 shadow">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-4">
@@ -306,6 +286,72 @@
                     </span>
                 </div>
 
+                @if (isOrganizer)
+                {
+                    <div class="mb-3 pb-3 border-bottom" style="border-color: rgba(187, 148, 87, 0.35) !important;">
+                        <form asp-controller="Trips" asp-action="Show" asp-route-id="@Model.Id" method="get" class="d-flex gap-2">
+                            <input type="text" name="search" value="@searchTerm"
+                                   class="form-control form-control-sm"
+                                   style="background-color: #FFF9EB; border-color: #BB9457; color: #432818;"
+                                   placeholder="Caută după nume sau email..." />
+                            <button type="submit" class="btn tp-btn-burgundy btn-sm px-3" title="Caută">
+                                <i class="bi bi-search"></i>
+                            </button>
+                            @if (!string.IsNullOrWhiteSpace(searchTerm))
+                            {
+                                <a asp-controller="Trips" asp-action="Show" asp-route-id="@Model.Id"
+                                   class="btn btn-outline-secondary btn-sm px-2" title="Resetează căutarea">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            }
+                        </form>
+
+                        @if (searchResults != null)
+                        {
+                            <div class="mt-3">
+                                @if (!searchResults.Any())
+                                {
+                                    <p class="small fst-italic mb-0" style="color: #8c6d5c;">
+                                        Nu s-a găsit niciun utilizator disponibil pentru „@searchTerm”.
+                                    </p>
+                                }
+                                else
+                                {
+                                    <small class="d-block fw-semibold mb-2" style="color: #99582A;">
+                                        Rezultate căutare (@searchResults.Count):
+                                    </small>
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach (var user in searchResults)
+                                        {
+                                            string candidateName = $"{user.FirstName} {user.LastName}".Trim();
+                                            if (string.IsNullOrWhiteSpace(candidateName))
+                                            {
+                                                candidateName = user.Email ?? "Utilizator";
+                                            }
+
+                                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3"
+                                                 style="background-color: #FFF9EB; border: 1px dashed #BB9457;">
+                                                <div class="text-truncate me-2">
+                                                    <div class="fw-semibold small text-truncate" style="color: #432818;">@candidateName</div>
+                                                    <small class="d-block text-truncate" style="color: #8c6d5c;">@user.Email</small>
+                                                </div>
+
+                                                <form asp-controller="Trips" asp-action="AddParticipant" method="post" class="flex-shrink-0">
+                                                    <input type="hidden" name="tripId" value="@Model.Id" />
+                                                    <input type="hidden" name="userId" value="@user.Id" />
+                                                    <button type="submit" class="btn tp-btn-burgundy btn-sm px-2 py-1">
+                                                        <i class="bi bi-person-plus-fill me-1"></i>Adaugă
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
                 <div class="d-flex flex-column gap-3">
                     <div class="d-flex align-items-center justify-content-between p-2 rounded-3"
                          style="background-color: #FFF9EB; border: 1px solid rgba(187, 148, 87, 0.45);">
@@ -353,6 +399,18 @@
                                         <small class="d-block text-truncate" style="color: #8c6d5c;">@participant.User?.Email</small>
                                     </div>
                                 </div>
+
+                                @if (isOrganizer)
+                                {
+                                    <form asp-controller="Trips" asp-action="RemoveParticipant" method="post" class="ms-2 flex-shrink-0"
+                                          onsubmit="return confirm('Sigur dorești să elimini acest participant din călătorie?');">
+                                        <input type="hidden" name="tripId" value="@Model.Id" />
+                                        <input type="hidden" name="userId" value="@participant.UserId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Elimină participantul">
+                                            <i class="bi bi-person-dash"></i>
+                                        </button>
+                                    </form>
+                                }
                             </div>
                         }
                     }
