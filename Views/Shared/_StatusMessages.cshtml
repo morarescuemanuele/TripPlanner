@@ -1,4 +1,4 @@
-﻿@if (TempData["Success"] is string success)
+﻿@if (TempData["SuccessMessage"] is string success)
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
 
@@ -8,7 +8,7 @@
     </div>
 }
 
-@if (TempData["Error"] is string error) 
+@if (TempData["ErrorMessage"] is string error) 
 {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
 
