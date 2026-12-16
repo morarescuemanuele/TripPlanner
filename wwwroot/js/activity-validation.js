@@ -6,4 +6,11 @@
     $("#EndDate").rules("add", { afterStart: true });
 
     $("#StartDate").on("change", function () { $("#EndDate").valid(); });
+
+    $("input[name='imageFile']").on("change", function () {
+        if (this.files.length > 0 && this.files[0].size > 5 * 1024 * 1024) {
+            alert("Fișierul depășește mărimea acceptată - 5MB!")
+            this.value = "";
+        }
+    })
 });

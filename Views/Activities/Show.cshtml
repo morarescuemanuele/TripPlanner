@@ -1,0 +1,148 @@
+﻿@model TripPlanner.Models.Activity
+
+@{
+    ViewData["Title"] = Model.Title;
+    string statusLabel = Model.Status switch
+    {
+        ActivityStatus.Finalizat => "Finalizat",
+        ActivityStatus.InDesfasurare => "În desfășurare",
+        _ => "De făcut"
+    };
+
+    string statusStyle = Model.Status switch
+    {
+        ActivityStatus.Finalizat => "background-color: #FFE6A7; color: #432818; border: 1px solid #BB9457;",
+        ActivityStatus.InDesfasurare => "background-color: #99582A; color: #FFE6A7;",
+        _ => "background-color: #6F1D1B; color: #FFE6A7;"
+    };
+}
+
+<style>
+    .tp-serif {
+        font-family: 'Lora', Georgia, serif;
+    }
+
+    .tp-form-card {
+        background-color: #FFFDF9;
+        border: 1px solid rgba(187, 148, 87, 0.45);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(67, 40, 24, 0.10);
+    }
+
+    .tp-form-header {
+        background: linear-gradient(135deg, rgba(67, 40, 24, 0.92) 0%, rgba(111, 29, 27, 0.86) 100%), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+        color: #FFFDF9;
+        padding: 2.25rem 2.5rem;
+        border-bottom: 2px solid #BB9457;
+    }
+
+    .tp-input-cozy {
+        background-color: #FFF9EB;
+        border: 1px solid rgba(187, 148, 87, 0.55);
+        color: #432818;
+        border-radius: 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+        .tp-input-cozy:focus {
+            background-color: #FFFFFF;
+            border-color: #99582A;
+            box-shadow: 0 0 0 0.2rem rgba(153, 88, 42, 0.2);
+            color: #432818;
+        }
+
+    .tp-btn-burgundy {
+        background-color: #6F1D1B;
+        border: 1px solid #6F1D1B;
+        color: #FFE6A7;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.7rem 1.75rem;
+        transition: all 0.25s ease;
+    }
+
+        .tp-btn-burgundy:hover {
+            background-color: #541513;
+            border-color: #541513;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+    .tp-btn-outline-cinnamon {
+        border: 1px solid #99582A;
+        color: #99582A;
+        background-color: transparent;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.7rem 1.5rem;
+        transition: all 0.2s ease;
+    }
+
+        .tp-btn-outline-cinnamon:hover {
+            background-color: #99582A;
+            color: #FFFDF9;
+        }
+</style>
+
+
+<div class="row justify-content-center py-3">
+    <div class="col-lg-8">
+        <!-- Link rapid înapoi -->
+        <div class="mb-3">
+            <a asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId" class="text-decoration-none small fw-semibold" style="color: #99582A;">
+                <i class="bi bi-arrow-left me-1"></i>Înapoi la călătorie
+            </a>
+        </div>
+
+        <div class="tp-form-card">
+            <!-- Header formular -->
+            <div class="tp-form-header">
+                <span class="badge rounded-pill px-3 py-2 mb-2 fw-semibold"
+                      style="@statusStyle">
+                    <i class="bi bi-journal-plus me-1"></i>
+                    @statusLabel
+                </span>
+                <h2 class="fw-bold tp-serif mb-1" style="color: #FFFDF9;">
+                    @Model.Title
+                </h2>
+                <p class="small mb-0" style="color: rgba(255, 230, 167, 0.88);">
+                    @Model.StartDate.ToString("dd MMM yyyy, HH:mm") – @Model.EndDate.ToString("dd MMM yyyy, HH:mm")
+                </p>
+            </div>
+
+            <!-- Corpul formularului -->
+            <div class="p-4 p-md-5">
+
+                    <!-- Descriere -->
+                    <p>@Model.Description</p>
+
+                    <div class="mb-3">
+                        
+                        @foreach (var m in Model.Media!.Where(x => x.Type == ActivityMediaType.Image))
+                        {
+                            <img src="@m.FilePath" class="img-fluid rounded-4" alt="@Model.Title"/>
+                        }
+                        @if (ViewBag.isOrganizer == true)
+                        {
+                        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                            <a asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id"
+                                class="btn btn-sm tp-btn-outline-cinnamon">
+                                <i class="bi bi-pencil-square me-1"></i>Editează
+                            </a>
+
+                            <form asp-controller="Activities" asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                                    onsubmit="return confirm('Sigur ștergi activitatea?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger px-3 py-2 rounded-3">
+                                        <i class="bi bi-trash3 me-1"></i>Șterge
+                                    </button>
+                            </form>
+                        </div>
+                        }
+
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+
