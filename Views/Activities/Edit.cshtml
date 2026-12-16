@@ -98,7 +98,7 @@
 
             <!-- Corpul formularului -->
             <div class="p-4 p-md-5">
-                <form asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                <form asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
                     <input type="hidden" asp-for="TripId" />
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
 
@@ -139,6 +139,19 @@
                         <textarea asp-for="Description" rows="4" class="form-control tp-input-cozy fs-6"
                                   placeholder=""></textarea>
                         <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            <i class="bi bi-image me-1"></i>Imagine
+                        </label>
+                        @{ var currentImage = Model.Media?.FirstOrDefault(m => m.Type == ActivityMediaType.Image); } 
+                        @if (currentImage != null) 
+                        {
+                            <img src="@currentImage.FilePath" class="img-thumbnail mb-2" style="max-height:150px" />
+                        }
+                        <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp" class="form-control tp-input-cozy" />
+                        @Html.ValidationMessage("imageFile", null, new { @class = "text-danger small" })
                     </div>
 
                     <!-- Butoane acțiuni -->

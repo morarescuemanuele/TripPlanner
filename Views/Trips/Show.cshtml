@@ -240,7 +240,7 @@
                                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                                     <div>
                                         <h6 class="fw-bold tp-serif mb-1" style="color: #432818;">
-                                            @activity.Title
+                                            <a asp-controller="Activities" asp-action="Show" asp-route-id="@activity.Id" class="text-decoration-none" style="color: inherit">@activity.Title</a>
                                         </h6>
                                         <small style="color: #99582A;">
                                             <i class="bi bi-clock me-1"></i>
