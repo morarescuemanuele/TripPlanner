@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using TripPlanner.Data;
 using TripPlanner.Models;
 using TripPlanner.Services;
+using TripPlanner.Helpers;
 
 namespace TripPlanner.Controllers
 {
@@ -58,7 +59,7 @@ namespace TripPlanner.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RequestSizeLimit(60 * 1024 * 1024)]
-        public async Task<IActionResult> New(Activity activity, IFormFile? imageFile)
+        public async Task<IActionResult> New(Activity activity, IFormFile? imageFile, string? videoUrl)
         {
             Trip? trip = await _db.Trips.FindAsync(activity.TripId);
 
@@ -80,11 +81,13 @@ namespace TripPlanner.Controllers
                     $"{trip.StartDate.Date.ToString("dd.MM.yyyy")} - {trip.EndDate.Date.ToString("dd.MM.yyyy")})");
             }
 
-            if (imageFile == null)
+            string? embedUrl = null;
+
+            if (imageFile == null && string.IsNullOrWhiteSpace(videoUrl))
             {
-                ModelState.AddModelError("imageFile", "Imaginea este obligatorie.");
+                ModelState.AddModelError("imageFile", "Adaugă o imagine sau un link video.");
             }
-            else
+            if (imageFile != null)
             {
                 string? error = _media.Validate(imageFile, MediaFileKind.Image);
                 if (error != null)
@@ -92,18 +95,25 @@ namespace TripPlanner.Controllers
                     ModelState.AddModelError("imageFile", error);
                 }
             }
+            if (!string.IsNullOrWhiteSpace(videoUrl) && !VideoEmbedHelper.TryGetEmbedUrl(videoUrl, out embedUrl))
+            {
+                ModelState.AddModelError("videoUrl", "Link invalid. Sunt acceptate doar YouTube și Vimeo.");
+            }
 
             if (ModelState.IsValid)
             {
                 activity.CreatedAt = DateTime.Now;
                 activity.UpdatedAt = DateTime.Now;
-                string path = await _media.SaveAsync(imageFile!, activity.TripId);
-                activity.Media = new List<ActivityMedia>
+                activity.Media = new List<ActivityMedia>();
+                if (imageFile != null)
                 {
-                    new ActivityMedia { Type = ActivityMediaType.Image,
-                                        FilePath = path
-                    }
-                };
+                    string path = await _media.SaveAsync(imageFile, activity.TripId);
+                    activity.Media.Add(new ActivityMedia { Type = ActivityMediaType.Image, FilePath = path });
+                }
+                if (embedUrl != null)
+                {
+                    activity.Media.Add(new ActivityMedia { Type = ActivityMediaType.Embed, EmbedUrl = embedUrl });
+                }
                 _db.Activities.Add(activity);
                 await _db.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Activitatea a fost adăugată.";
@@ -137,7 +147,7 @@ namespace TripPlanner.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RequestSizeLimit(60 * 1024 * 1024)]
-        public async Task<IActionResult> Edit(int id, Activity requestActivity, IFormFile? imageFile)
+        public async Task<IActionResult> Edit(int id, Activity requestActivity, IFormFile? imageFile, string? videoUrl)
         {
             Activity? activity = await _db.Activities.FindAsync(id);
 
@@ -148,6 +158,8 @@ namespace TripPlanner.Controllers
 
             Trip? trip = await _db.Trips.FindAsync(activity.TripId);
 
+            string? embedUrl = null;
+
             if (imageFile != null)
             {
                 string? error = _media.Validate(imageFile, MediaFileKind.Image);
@@ -155,6 +167,16 @@ namespace TripPlanner.Controllers
                 {
                     ModelState.AddModelError("imageFile", error);
                 }
+            }
+            if (!string.IsNullOrWhiteSpace(videoUrl) && !VideoEmbedHelper.TryGetEmbedUrl(videoUrl, out embedUrl))
+            {
+                ModelState.AddModelError("videoUrl", "Link invalid. Sunt acceptate doar YouTube și Vimeo.");
+            }
+
+            bool hasImage = imageFile != null || await _db.ActivityMedia.AnyAsync(m => m.ActivityId == id && m.Type == ActivityMediaType.Image);
+            if (!hasImage && string.IsNullOrWhiteSpace(videoUrl))
+            {
+                ModelState.AddModelError("videoUrl", "Activitatea trebuie să aibă o imagine sau un link video.");
             }
 
             if (!await _access.IsOrganizerAsync(activity.TripId, _userManager.GetUserId(User)))
@@ -192,6 +214,13 @@ namespace TripPlanner.Controllers
                     }
                     string path = await _media.SaveAsync(imageFile, activity.TripId);
                     _db.ActivityMedia.Add(new ActivityMedia { ActivityId = id, Type = ActivityMediaType.Image, FilePath = path });
+                }
+
+                var oldEmbeds = await _db.ActivityMedia.Where(m => m.ActivityId == id && m.Type == ActivityMediaType.Embed).ToListAsync();
+                _db.ActivityMedia.RemoveRange(oldEmbeds);
+                if (embedUrl != null)
+                {
+                    _db.ActivityMedia.Add(new ActivityMedia { ActivityId = id, Type = ActivityMediaType.Embed, EmbedUrl = embedUrl });
                 }
                 await _db.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Editarea a fost realizată cu succes.";
