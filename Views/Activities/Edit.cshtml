@@ -141,10 +141,12 @@
                         <span asp-validation-for="Description" class="text-danger small"></span>
                     </div>
 
+                    <!-- Imagine -->
                     <div class="mb-3">
                         <label class="form-label fw-semibold small">
                             <i class="bi bi-image me-1"></i>Imagine
                         </label>
+                        (imagine sau link video – cel puțin unul)
                         @{ var currentImage = Model.Media?.FirstOrDefault(m => m.Type == ActivityMediaType.Image); } 
                         @if (currentImage != null) 
                         {
@@ -152,6 +154,19 @@
                         }
                         <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp" class="form-control tp-input-cozy" />
                         @Html.ValidationMessage("imageFile", null, new { @class = "text-danger small" })
+                    </div>
+
+                    <!-- Video -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            <i class="bi bi-youtube me-1"></i>Link video (YouTube sau Vimeo)
+                        </label>
+                        @{
+                            var currentVideo = Model.Media?.FirstOrDefault(m => m.Type == ActivityMediaType.Embed);
+                        }
+                        @Html.TextBox("videoUrl", currentVideo?.EmbedUrl, new { @class = "form-control tp-input-cozy", placeholder = "Ex: https://www.youtube.com/watch?v=..." })
+                        @Html.ValidationMessage("videoUrl", null, new { @class = "text-danger small" })
+                        <small class="text-muted d-block">Lasă gol ca să ștergi video-ul.</small>
                     </div>
 
                     <!-- Butoane acțiuni -->
