@@ -146,7 +146,7 @@
                         <label class="form-label fw-semibold small">
                             <i class="bi bi-image me-1"></i>Imagine
                         </label>
-                        (imagine sau link video – cel puțin unul)
+                        <small class="text-muted">(imagine, video sau link – cel puțin unul)</small>
                         @{ var currentImage = Model.Media?.FirstOrDefault(m => m.Type == ActivityMediaType.Image); } 
                         @if (currentImage != null) 
                         {
@@ -157,6 +157,21 @@
                     </div>
 
                     <!-- Video -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            <i class="bi bi-camera-video me-1"></i>Video (mp4 sau webm, max. 25 MB)
+                        </label>
+                        @{ var currentUploadedVideo = Model.Media?.FirstOrDefault(m => m.Type == ActivityMediaType.UploadedVideo); }
+                        @if (currentUploadedVideo != null) 
+                        {
+                            <video src="@currentUploadedVideo.FilePath" class="rounded mb-2" style="max-height:150px" controls preload="metadata"></video>
+                            <small class="text-muted d-block mb-2">Alege un fișier doar dacă vrei să înlocuiești video-ul.</small>
+                        }
+                        <input type="file" name="videoFile" accept=".mp4, .webm" class="form-control tp-input-cozy" />
+                        @Html.ValidationMessage("videoFile", null, new {@class = "text-danger small"})
+                    </div>
+
+                    <!-- Link Video -->
                     <div class="mb-3">
                         <label class="form-label fw-semibold small">
                             <i class="bi bi-youtube me-1"></i>Link video (YouTube sau Vimeo)
