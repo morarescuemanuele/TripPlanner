@@ -119,10 +119,18 @@
 
                     <div class="mb-3">
                         
-                        @foreach (var m in Model.Media!.Where(x => x.Type == ActivityMediaType.Image))
-                        {
-                            <img src="@m.FilePath" class="img-fluid rounded-4" alt="@Model.Title"/>
-                        }
+                    @foreach (var m in Model.Media!.Where(x => x.Type == ActivityMediaType.Image))
+                    {
+                        <img src="@m.FilePath" class="img-fluid rounded-4" alt="@Model.Title"/>
+                    }
+
+                    @foreach (var u in Model.Media!.Where(x => x.Type == ActivityMediaType.UploadedVideo))
+                    {
+                        <video controls preload="metadata" class="w-100 rounded-4 mb-3">
+                            <source src="@u.FilePath" type="@(u.FilePath!.EndsWith(".webm") ? "video/webm" : "video/mp4")" />
+                            Browserul tău nu poate reda acest video.
+                        </video>
+                    }
 
                     @foreach (var v in Model.Media!.Where(x => x.Type == ActivityMediaType.Embed))
                     {

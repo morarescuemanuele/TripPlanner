@@ -13,4 +13,11 @@
             this.value = "";
         }
     })
+
+    $("input[name='videoFile']").on("change", function () {
+        if (this.files.length > 0 && this.files[0].size > 25 * 1024 * 1024) {
+            alert("Fișierul depășește mărimea acceptată - 25MB!")
+            this.value = "";
+        }
+    })
 });
