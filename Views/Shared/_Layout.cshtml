@@ -101,16 +101,19 @@
                                         <i class="bi bi-speedometer2 me-1"></i>Dashboard
                                     </a>
                                 </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Trips" asp-action="Index">
-                                        <i class="bi bi-suitcase-lg me-1"></i>Călătoriile mele
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Activities" asp-action="Mine">
-                                        <i class="bi bi-list-check me-1"></i>Activitățile mele
-                                    </a>
-                                </li>
+                                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-area="" asp-controller="Trips" asp-action="MyTrips">
+                                                <i class="bi bi-suitcase-lg me-1"></i>Călătoriile mele
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-area="" asp-controller="Trips" asp-action="Index">
+                                                <i class="bi bi-compass me-1"></i>Toate călătoriile
+                                            </a>
+                                        </li>
+                                    }
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Trips" asp-action="New">
                                         <i class="bi bi-plus-circle me-1"></i>Călătorie nouă
@@ -126,12 +129,6 @@
                                 </a>
                             </li>
                         }
-
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">
-                                <i class="bi bi-shield-check me-1"></i>Confidențialitate
-                            </a>
-                        </li>
 
                     </ul>
 

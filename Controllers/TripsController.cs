@@ -28,6 +28,7 @@ namespace TripPlanner.Controllers
         {
             var trips = await _db.Trips
                 .Include(t => t.Organizer)
+                .Include(t => t.Participants)
                 .OrderByDescending(t => t.CreatedAt)
                 .ToListAsync();
 
@@ -47,6 +48,14 @@ namespace TripPlanner.Controllers
             if (trip == null)
             {
                 return NotFound();
+            }
+            string? currentUserId = _userManager.GetUserId(User);
+            bool isMember = trip.OrganizerId == currentUserId || (trip.Participants != null && trip.Participants.Any(p => p.UserId == currentUserId));
+
+            if (!isMember && !User.IsInRole("Admin"))
+            {
+                TempData["ErrorMessage"] = "Doar organizatorul și participanții înscriși pot accesa detaliile acestei călătorii.";
+                return RedirectToAction("Index");
             }
 
             if (!string.IsNullOrWhiteSpace(search) && _userManager.GetUserId(User) == trip.OrganizerId)
@@ -71,6 +80,19 @@ namespace TripPlanner.Controllers
             }
 
             return View(trip);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MyTrips()
+        {
+            string? currentUserId = _userManager.GetUserId(User);
+            var myTrips = await _db.Trips
+                .Include(t => t.Organizer)
+                .Include(t => t.Participants)
+                .Where(t => t.OrganizerId == currentUserId || t.Participants!.Any(p => p.UserId == currentUserId))
+                .ToListAsync();
+            ViewBag.MyTrips = myTrips;
+            return View();
         }
 
         [HttpPost]
